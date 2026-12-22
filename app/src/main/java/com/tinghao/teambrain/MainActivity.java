@@ -7,6 +7,8 @@ import android.content.ClipboardManager;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.Manifest;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -40,6 +42,8 @@ public class MainActivity extends Activity {
     private static final String HOME_URL = "https://workbuddy.link/p/COvpPnrs1wZn04Yn23QmNl";
     private static final String APP_VERSION = "1.1.0";
     private static final int REQ_FILE = 1001;
+    private static final int REQ_PERM_SAVE = 1002;
+    private String pendingName, pendingMime, pendingBase64;
 
     private WebView webView;
     private View splash;
@@ -242,6 +246,19 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode != REQ_PERM_SAVE) return;
+        final String n = pendingName, m = pendingMime, b = pendingBase64;
+        pendingName = pendingMime = pendingBase64 = null;
+        if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED && b != null) {
+            new Thread(() -> new Bridge().doSaveBase64(n, m, b)).start();
+        } else if (b != null) {
+            toast("未授予存储权限，无法保存到「下载」");
+        }
+    }
+
+    @Override
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
         if (webView != null) webView.saveState(outState);
@@ -303,6 +320,18 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void saveBase64(final String name, final String mime, final String base64) {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q
+                    && checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+                pendingName = name;
+                pendingMime = mime;
+                pendingBase64 = base64;
+                runOnUiThread(() -> requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, REQ_PERM_SAVE));
+                return;
+            }
+            doSaveBase64(name, mime, base64);
+        }
+
+        private void doSaveBase64(final String name, final String mime, final String base64) {
             final String fileName = safeFileName(name);
             final String mimeType = (mime == null || mime.trim().isEmpty()) ? "application/octet-stream" : mime.trim();
             byte[] bytes;
