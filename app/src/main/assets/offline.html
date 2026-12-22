@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>网络不可用 · 庭好团队大脑</title>
+<style>
+  html,body{margin:0;height:100%;background:#0a0908;color:#f3efe6;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+  .wrap{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;box-sizing:border-box;text-align:center}
+  .dot{width:64px;height:64px;border-radius:18px;border:2px solid #8a6f1c;display:flex;align-items:center;justify-content:center;font-size:28px;color:#e2c56e;margin-bottom:18px;background:#121110}
+  h1{font-size:19px;margin:0 0 8px;color:#e2c56e;font-weight:700;letter-spacing:.5px}
+  p{font-size:13.5px;line-height:1.8;color:#a39c8c;margin:0 0 22px;max-width:300px}
+  button{min-height:46px;padding:0 28px;border-radius:12px;border:1px solid #c9a227;background:rgba(201,162,39,.14);color:#e2c56e;font-size:15px;font-weight:700}
+  .hint{position:fixed;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom));font-size:11.5px;color:#6f695d;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="dot">庭</div>
+  <h1>暂时连不上网络</h1>
+  <p>请检查手机网络或 Wi-Fi 后重试。团队数据需要联网实时同步，恢复网络后会自动重新加载。</p>
+  <button onclick="retry()">重新加载</button>
+</div>
+<div class="hint">庭好 · 团队大脑（手机版）</div>
+<script>
+  function retry(){
+    try { if (window.TinghaoApp && TinghaoApp.reload) { TinghaoApp.reload(); return; } } catch(e) {}
+    location.href = 'https://workbuddy.link/p/COvpPnrs1wZn04Yn23QmNl';
+  }
+  window.addEventListener('online', function(){ setTimeout(retry, 300); });
+</script>
+</body>
+</html>
